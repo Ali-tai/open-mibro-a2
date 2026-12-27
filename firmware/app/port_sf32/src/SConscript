@@ -1,0 +1,6 @@
+from building import *
+cwd = GetCurrentDir()
+ui = cwd + '/../../src'
+src = Glob('*.c') + Glob(ui + '/*.c')
+group = DefineGroup('MIBRO_UI', src, depend = ['PKG_USING_LITTLEVGL2RTT'], CPPPATH = [cwd, ui])
+Return('group')

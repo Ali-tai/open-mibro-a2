@@ -1,0 +1,9 @@
+*.o
+*.bin
+stock_full.bin
+build/
+__pycache__/
+*.pyc
+# Ne jamais committer de firmware d'origine ni de clé extraite
+stock_*.bin
+*.key

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Simulateur Mibro A2</title>
+<meta name="claude:search" content="Simulateur interactif d'une interface de montre connectée ronde (Mibro Watch A2, 360 x 360). On manipule la montre à la souris ou au doigt : cadrans, menu d'applications circulaire, widgets, notifications, chrono, minuteur. La page prend la couleur choisie sur la montre.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<style>
+:root{--a:#D8F24B;--bg:var(--a);--ink:#0B0D10;--line:#0b0d1030;--on:var(--ink);--off:var(--a)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:color-mix(in oklab,var(--a) 13%,#08090b);--ink:#F6F7F9;--line:#ffffff2e;--on:var(--a);--off:#0B0D10}}
+:root[data-theme=dark]{--bg:color-mix(in oklab,var(--a) 13%,#08090b);--ink:#F6F7F9;--line:#ffffff2e;--on:var(--a);--off:#0B0D10}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,"Segoe UI",sans-serif;overflow-x:clip;transition:background .4s}
+h1{font-size:clamp(30px,3.4vw,46px);line-height:1.05;font-weight:600;margin:0 0 12px;text-wrap:balance}
+h2{font-size:18px;font-weight:600;margin:0 0 8px}p{margin:0 0 16px;max-width:42ch}
+main{max-width:1240px;margin:auto;min-height:100vh;padding:28px clamp(16px,3vw,40px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:center}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px}
+dt,dd{margin:0;padding:8px 0;border-top:1px solid var(--line)}dt{font-weight:600}
+</style>
+<section class="l"><h1>Ta Mibro A2, avec ta propre interface</h1>
+<p>Utilise la montre comme une vraie : glisse, touche, appuie longtemps.</p>
+<dl><dt>Glisser vers le haut</dt><dd>Widgets</dd><dt>Glisser vers le bas</dt><dd>Notifications</dd><dt>Glisser à gauche</dt><dd>Applications</dd><dt>Appui long</dt><dd>Changer de style</dd><dt>Glisser à droite</dt><dd>Revenir</dd></dl></section>
+<style>
+.w{position:relative;width:min(440px,84vw);aspect-ratio:1;margin:clamp(84px,9vw,120px) auto}
+.w>.s{position:absolute;left:22%;width:56%;height:34%;background:#17191d;z-index:0}
+.s.t{bottom:88%;border-radius:18px 18px 0 0}.s.b{top:88%;border-radius:0 0 18px 18px}
+.c{position:absolute;inset:0;border-radius:50%;background:#23262c;box-shadow:inset 0 0 0 3px #3a3f48,inset 0 0 0 14px #101215,0 26px 50px #0005}
+canvas{position:absolute;inset:7%;width:86%;height:86%;border-radius:50%;touch-action:none;cursor:grab;background:#000}
+canvas:active{cursor:grabbing}
+.w button{position:absolute;width:52px;height:64px;padding:0;border:0;background:none;cursor:pointer;z-index:0}
+.w button::after{content:"";position:absolute;left:8px;top:8px;width:22px;height:48px;border-radius:6px;background:#3a3f48;transition:left .1s}
+.w button:hover::after{background:#555c68}.w button:active::after{left:2px}
+#b0{left:92.5%;top:20%;transform:rotate(-24deg)}#b1{left:92.5%;bottom:20%;transform:rotate(24deg)}
+.w.v{animation:v .09s 3}@keyframes v{50%{transform:translateX(3px)}}
+#err{position:absolute;inset:30% 14%;color:#fff;text-align:center;z-index:3;pointer-events:none}
+</style>
+<div class="w" id="w"><i class="s t"></i><i class="s b"></i><button id="b0" aria-label="Bouton du haut : applications ou accueil" title="Applications ou accueil"></button><button id="b1" aria-label="Bouton du bas : widgets" title="Widgets"></button><div class="c"></div><canvas id="cv" width="360" height="360" aria-label="Écran de la montre"></canvas><div id="err" role="alert"></div></div>
+<style>
+.r section{margin-bottom:26px}.k{display:block;width:100%;min-height:46px;margin:0 0 8px;border:0;border-radius:23px;background:var(--on);color:var(--off);font:500 16px Outfit,sans-serif;cursor:pointer}
+.k.o{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.k[aria-pressed=true]{background:var(--on);color:var(--off);box-shadow:none}
+.k:focus-visible,input:focus-visible,.w button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+label{display:flex;justify-content:space-between;margin-top:14px}input{width:100%;height:32px;accent-color:var(--ink)}
+.r dd{text-align:right;font-variant-numeric:tabular-nums}.r dt{font-weight:400}small{font-size:14px;display:block;margin-top:10px}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.w{grid-column:1/-1;order:-1;margin-bottom:104px}}
+@media(max-width:620px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+<aside class="r"><section><h2>Tester des situations</h2><button class="k" id="n">Recevoir un message</button><button class="k o" id="e" aria-pressed="false">Simuler un effort</button><label for="b"><span>Batterie</span><output id="bo">72 %</output></label><input id="b" type="range" min="1" max="100" value="72"></section>
+<section><h2>Coût pour la montre</h2><dl><dt>Mémoire de l'interface</dt><dd id="m">…</dd><dt>Maximum atteint</dt><dd id="x">…</dd><dt>Écran redessiné par seconde</dt><dd id="p">…</dd></dl><small>Pas, pouls, météo, musique et messages sont simulés. L'heure est réelle. La fluidité vue ici est celle de l'ordinateur, pas celle de la montre.</small></section></aside>
+</main>
+<script>
+const WASM="@@WASM@@";
+{const $=i=>document.getElementById(i),A=['#D8F24B','#4CC2FF','#FF6B4A','#3DDC97','#FFB23E','#B79CFF','#FF7FB0','#F6F7F9'];
+const cv=$('cv'),cx=cv.getContext('2d'),img=cx.createImageData(360,360),out=new Uint32Array(img.data.buffer);
+let w,mem,px=0,last=0,mi=0,prev=0;const q=[];
+const u8=()=>new Uint8Array(mem.buffer);
+const tint=i=>document.documentElement.style.setProperty('--a',A[i]||A[0]);
+const env={save(p,n){const b=[...u8().slice(p,p+n)];tint(b[2]);try{localStorage.setItem('mibro-cfg',JSON.stringify(b))}catch{}},
+ vibrate(ms){if(ms<20)return;$('w').classList.remove('v');void $('w').offsetWidth;$('w').classList.add('v')}};
+const wasi=new Proxy({},{get:(_,k)=>k==='proc_exit'?c=>{throw Error('arrêt '+c)}:()=>k==='fd_write'?0:52});
+const clock=()=>{const d=new Date;w.w_time(d.getHours(),d.getMinutes(),d.getSeconds(),d.getMilliseconds(),d.getDay(),d.getDate(),d.getMonth())};
+function put(s){const e=new TextEncoder;let o=w.w_io();for(const t of s){const b=e.encode(t);u8().set(b,o);o+=b.length;u8()[o++]=0}w.w_notify()}
+// Chaque appui et relâchement est rejoué, même si l'image a mis du temps à s'afficher.
+function step(t){clock();let n=0;const k=q.length;for(let i=1;i<=k;i++){w.w_touch(...q.shift());n+=w.w_step(Math.max(prev+1,t-(k-i)*12)|0)}
+ prev=t;n+=w.w_step(t|0);px+=n;if(n){const f=new Uint16Array(mem.buffer,w.w_fb(),129600);
+  for(let i=0;i<129600;i++){const v=f[i],r=v>>11,g=v>>5&63,b=v&31;out[i]=0xff000000|(b<<3|b>>2)<<16|(g<<2|g>>4)<<8|(r<<3|r>>2)}cx.putImageData(img,0,0)}
+ if(t-last>1000){$('m').textContent=Math.round(w.w_mem(0)/1024)+' Ko';$('x').textContent=Math.round(w.w_mem(1)/1024)+' Ko';$('p').textContent=Math.ceil(px/1296*1000/(t-last))+' %';px=0;last=t}}
+const loop=t=>{step(t);requestAnimationFrame(loop)};
+const pos=(e,d)=>{const r=cv.getBoundingClientRect(),l=v=>Math.max(0,Math.min(359,v|0));const v=[l((e.clientX-r.left)*360/r.width),l((e.clientY-r.top)*360/r.height),d];if(q.length>6&&d&&q.at(-1)[2])q[q.length-1]=v;else q.push(v)};
+const msgs=[['Messages','Groupe du samedi','Tu arrives à quelle heure ce soir ? On passe à table vers 20 h.'],['Mail','Facture disponible','Votre facture du mois est disponible dans votre espace client.'],['Agenda','Réunion à 14:30','Salle 2, dans 15 minutes.'],['Messages','Groupe du samedi','Prends du pain si tu peux.']];
+const m=WebAssembly.instantiate(Uint8Array.from(atob(WASM),c=>c.charCodeAt(0)),{env,wasi_snapshot_preview1:wasi}).then(r=>{
+ w=r.instance.exports;mem=w.memory;w._initialize?.();clock();let c=[];try{c=JSON.parse(localStorage.getItem('mibro-cfg'))||[]}catch{}
+ if(!Array.isArray(c))c=[];u8().set(c.slice(0,16),w.w_io());w.w_init(c.length);tint(c[2]||0);
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pos(e,1);e.preventDefault()});
+ cv.addEventListener('pointermove',e=>{if(e.buttons)pos(e,1)});
+ for(const k of ['pointerup','pointercancel'])cv.addEventListener(k,e=>pos(e,0));
+ cv.addEventListener('contextmenu',e=>e.preventDefault());
+ $('b0').onclick=()=>w.w_button(0);$('b1').onclick=()=>w.w_button(1);
+ $('n').onclick=()=>put(msgs[mi++%msgs.length]);
+ $('e').onclick=e=>{const on=e.target.ariaPressed!=='true';e.target.ariaPressed=on;w.w_effort(on?1:0)};
+ $('b').oninput=e=>{w.w_batt(+e.target.value);$('bo').textContent=e.target.value+' %'};
+ window.sim={w,put,step};requestAnimationFrame(loop)
+}).catch(e=>{$('err').textContent='Le simulateur n\'a pas pu démarrer : '+e.message});}
+</script></body></html>

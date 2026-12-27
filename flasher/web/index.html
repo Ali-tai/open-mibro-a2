@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenMibro A2 — Flasher Bluetooth</title>
+<style>
+  :root { --bg:#000; --card:#181B20; --txt:#F6F7F9; --mut:#9AA3B0; --acc:#D8F24B; }
+  * { box-sizing:border-box; } body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--txt);}
+  .wrap{max-width:560px;margin:0 auto;padding:24px;}
+  h1{font-size:20px;} .acc{color:var(--acc);}
+  .card{background:var(--card);border-radius:14px;padding:18px;margin:14px 0;}
+  button{background:var(--acc);color:#0B0D10;border:0;border-radius:10px;padding:12px 18px;font-weight:700;font-size:15px;cursor:pointer;}
+  button:disabled{opacity:.4;cursor:not-allowed;}
+  .mut{color:var(--mut);font-size:13px;line-height:1.5;}
+  progress{width:100%;height:14px;}
+  #log{white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:12px;color:var(--mut);max-height:200px;overflow:auto;}
+  .warn{border:1px solid #FF6B4A;border-radius:10px;padding:12px;color:#FFB7A6;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span class="acc">OpenMibro</span> A2 — Flasher Bluetooth</h1>
+  <div class="warn">⚠️ STUB / Phase 2 non terminée. Ce flasher ne devient fonctionnel qu'une fois le
+  firmware construit et le format de paquet OTA validé (clé AES fournie localement). Ne pas utiliser sur une vraie montre pour l'instant.</div>
+
+  <div class="card">
+    <p class="mut">Montre cible : <b>Mibro Watch A2 / XPAW015</b>. Navigateur : Chrome/Edge (desktop ou Android). iOS non supporté (pas de Web Bluetooth).</p>
+    <button id="connect">1 · Connecter la montre</button>
+  </div>
+
+  <div class="card">
+    <input type="file" id="file" accept=".bin">
+    <p class="mut">Choisis <code>openmibro-app.bin</code> (partition applicative uniquement).</p>
+    <button id="flash" disabled>2 · Flasher</button>
+    <progress id="prog" value="0" max="100"></progress>
+  </div>
+
+  <div class="card"><div id="log">Prêt.</div></div>
+</div>
+
+<script>
+// ---- Constantes protocole (voir docs/protocol.md) ----
+const NUS   = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+const NUS_RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e"; // write
+const NUS_TX = "6e400003-b5a3-f393-e0a9-e50e24dcca9e"; // notify
+const SLICE = 1024; // taille de tranche (cf. SFFile)
+
+let dev, rx, tx, fw = null;
+const log = (m)=>{ const el=document.getElementById("log"); el.textContent += "\n"+m; el.scrollTop=el.scrollHeight; };
+
+document.getElementById("connect").onclick = async () => {
+  try {
+    dev = await navigator.bluetooth.requestDevice({
+      filters:[{namePrefix:"XPAW"}], optionalServices:[NUS]
+    });
+    log("Connexion à "+dev.name+"…");
+    const srv = await (await dev.gatt.connect()).getPrimaryService(NUS);
+    rx = await srv.getCharacteristic(NUS_RX);
+    tx = await srv.getCharacteristic(NUS_TX);
+    await tx.startNotifications();
+    tx.addEventListener("characteristicvaluechanged", e => {
+      const b = new Uint8Array(e.target.value.buffer);
+      log("← "+[...b].map(x=>x.toString(16).padStart(2,"0")).join(" "));
+    });
+    log("Connecté. Service NUS OK.");
+    if (fw) document.getElementById("flash").disabled = false;
+  } catch(err){ log("Erreur: "+err); }
+};
+
+document.getElementById("file").onchange = async (e) => {
+  const f = e.target.files[0]; if(!f) return;
+  fw = new Uint8Array(await f.arrayBuffer());
+  log("Image chargée: "+f.name+" ("+fw.length+" octets)");
+  if (rx) document.getElementById("flash").disabled = false;
+};
+
+document.getElementById("flash").onclick = async () => {
+  // TODO(Phase 2): construire le paquet OTA réel
+  //   1. en-tête OTA (version, taille, cible = partition APP uniquement)
+  //   2. chiffrement AES-128-CTR (clé fournie localement, cf. docs/protocol.md)
+  //   3. CRC32 + MD5
+  //   4. envoi par tranches de SLICE octets, avec acquittements
+  //   5. commande de validation + reboot
+  // Règle de sûreté : ne jamais cibler bootloader/DFU.
+  alert("Phase 2 non implémentée : le packaging OTA (AES/CRC/MD5) reste à finaliser après le dump.");
+  log("Flash: STUB — packaging OTA à implémenter (Phase 2).");
+};
+</script>
+</body>
+</html>
